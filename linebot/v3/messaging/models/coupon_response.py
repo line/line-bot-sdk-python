@@ -19,7 +19,7 @@ import json
 
 
 from typing import Optional
-from pydantic.v1 import BaseModel, Field, StrictInt, StrictStr, validator
+from pydantic.v1 import BaseModel, Field, StrictInt, StrictStr, conint, validator
 from linebot.v3.messaging.models.acquisition_condition_response import AcquisitionConditionResponse
 from linebot.v3.messaging.models.coupon_reward_response import CouponRewardResponse
 
@@ -31,7 +31,9 @@ class CouponResponse(BaseModel):
     barcode_image_url: Optional[StrictStr] = Field(None, alias="barcodeImageUrl", description="URL of the barcode image associated with the coupon. Used for in-store redemption.")
     coupon_code: Optional[StrictStr] = Field(None, alias="couponCode", description="Unique code to be presented by the user to redeem the coupon.")
     description: Optional[StrictStr] = Field(None, description="Detailed description of the coupon. Displayed to users.")
-    end_timestamp: Optional[StrictInt] = Field(None, alias="endTimestamp", description="Coupon expiration time (epoch seconds). Coupon cannot be used after this time.")
+    end_timestamp: Optional[StrictInt] = Field(None, alias="endTimestamp", description="End time for coupon usage (epoch seconds). Contains the endTimestamp specified at creation, or a future timestamp when endTimestamp was omitted. ")
+    acquire_end_timestamp: Optional[StrictInt] = Field(None, alias="acquireEndTimestamp", description="End time for coupon acquisition (epoch seconds). Null when acquisition has no end time. ")
+    expiration_day: Optional[conint(strict=True, le=365, ge=1)] = Field(None, alias="expirationDay", description="Number of days a ticket remains usable after acquisition. Null when the coupon does not expire based on the ticket acquisition date. ")
     image_url: Optional[StrictStr] = Field(None, alias="imageUrl", description="URL of the main image representing the coupon. Displayed in the coupon list.")
     max_acquire_count: Optional[StrictInt] = Field(None, alias="maxAcquireCount", description="Maximum number of coupons that can be issued in total.")
     max_use_count_per_ticket: Optional[StrictInt] = Field(None, alias="maxUseCountPerTicket", description="Maximum number of times a single coupon ticket can be used.")
@@ -46,7 +48,7 @@ class CouponResponse(BaseModel):
     created_timestamp: Optional[StrictInt] = Field(None, alias="createdTimestamp", description="Created timestamp (seconds) of the coupon.")
     status: Optional[StrictStr] = Field(None, description="Current status of the coupon.")
 
-    __properties = ["acquisitionCondition", "barcodeImageUrl", "couponCode", "description", "endTimestamp", "imageUrl", "maxAcquireCount", "maxUseCountPerTicket", "maxTicketPerUser", "startTimestamp", "title", "usageCondition", "reward", "visibility", "timezone", "couponId", "createdTimestamp", "status"]
+    __properties = ["acquisitionCondition", "barcodeImageUrl", "couponCode", "description", "endTimestamp", "acquireEndTimestamp", "expirationDay", "imageUrl", "maxAcquireCount", "maxUseCountPerTicket", "maxTicketPerUser", "startTimestamp", "title", "usageCondition", "reward", "visibility", "timezone", "couponId", "createdTimestamp", "status"]
 
     @validator('visibility')
     def visibility_validate_enum(cls, value):
@@ -108,6 +110,16 @@ class CouponResponse(BaseModel):
         # override the default output from pydantic.v1 by calling `to_dict()` of reward
         if self.reward:
             _dict['reward'] = self.reward.to_dict()
+        # set to None if acquire_end_timestamp (nullable) is None
+        # and __fields_set__ contains the field
+        if self.acquire_end_timestamp is None and "acquire_end_timestamp" in self.__fields_set__:
+            _dict['acquireEndTimestamp'] = None
+
+        # set to None if expiration_day (nullable) is None
+        # and __fields_set__ contains the field
+        if self.expiration_day is None and "expiration_day" in self.__fields_set__:
+            _dict['expirationDay'] = None
+
         return _dict
 
     @classmethod
@@ -125,6 +137,8 @@ class CouponResponse(BaseModel):
             "coupon_code": obj.get("couponCode"),
             "description": obj.get("description"),
             "end_timestamp": obj.get("endTimestamp"),
+            "acquire_end_timestamp": obj.get("acquireEndTimestamp"),
+            "expiration_day": obj.get("expirationDay"),
             "image_url": obj.get("imageUrl"),
             "max_acquire_count": obj.get("maxAcquireCount"),
             "max_use_count_per_ticket": obj.get("maxUseCountPerTicket"),

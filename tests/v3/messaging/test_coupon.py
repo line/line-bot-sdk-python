@@ -96,6 +96,58 @@ class TestCouponAPI(unittest.TestCase):
             got_body = json.loads(request.data.decode('utf-8'))
             self.assertEqual(got_body, expected_body)
 
+    def test_coupon_create_with_optional_periods(self):
+        periods = [
+            ("acquisition deadline and ticket expiration", {
+                "acquireEndTimestamp": 1700000000,
+                "expirationDay": 7
+            }),
+            ("ticket expiration only", {"expirationDay": 7}),
+            ("no period fields", {})
+        ]
+
+        for name, period in periods:
+            with self.subTest(period=name), HTTPServer() as httpserver:
+                httpserver.expect_request(
+                    uri="/v2/bot/coupon", method="POST"
+                ).respond_with_json({"couponId": "COUPON123"})
+
+                configuration = Configuration(
+                    access_token="dummy-channel-access-token",
+                    host=httpserver.url_for("/")
+                )
+                request = CouponCreateRequest(
+                    acquisitionCondition=LotteryAcquisitionConditionRequest(
+                        lotteryProbability=50, maxAcquireCount=1000
+                    ),
+                    maxUseCountPerTicket=1,
+                    startTimestamp=1600000000,
+                    title="100 Yen OFF",
+                    visibility="PUBLIC",
+                    timezone="ASIA_TOKYO",
+                    **period
+                )
+
+                with ApiClient(configuration) as api_client:
+                    response = MessagingApi(api_client).create_coupon(request)
+
+                self.assertEqual(response.coupon_id, "COUPON123")
+                self.assertEqual(len(httpserver.log), 1)
+                sent_request, _ = httpserver.log[0]
+                self.assertEqual(json.loads(sent_request.data), {
+                    "acquisitionCondition": {
+                        "type": "lottery",
+                        "lotteryProbability": 50,
+                        "maxAcquireCount": 1000
+                    },
+                    "maxUseCountPerTicket": 1,
+                    "startTimestamp": 1600000000,
+                    "title": "100 Yen OFF",
+                    "visibility": "PUBLIC",
+                    "timezone": "ASIA_TOKYO",
+                    **period
+                })
+
     def test_coupon_close(self):
         expected_coupon_id = "COUPON123"
 
@@ -193,6 +245,37 @@ class TestCouponAPI(unittest.TestCase):
             self.assertEqual(response.coupon_id, expected_coupon_id)
             self.assertEqual(response.title, expected_response_detail["title"])
             self.assertEqual(len(httpserver.log), 1)
+
+    def test_get_coupon_detail_with_periods(self):
+        periods = [
+            (1700000000, 7),
+            (None, 7),
+            (None, None)
+        ]
+        for acquire_end_timestamp, expiration_day in periods:
+            with self.subTest(acquire_end_timestamp=acquire_end_timestamp,
+                              expiration_day=expiration_day), HTTPServer() as httpserver:
+                httpserver.expect_request(
+                    uri="/v2/bot/coupon/COUPON123", method="GET"
+                ).respond_with_json({
+                    "couponId": "COUPON123",
+                    "endTimestamp": 1800000000,
+                    "acquireEndTimestamp": acquire_end_timestamp,
+                    "expirationDay": expiration_day
+                })
+                configuration = Configuration(
+                    access_token="dummy-channel-access-token",
+                    host=httpserver.url_for("/")
+                )
+
+                with ApiClient(configuration) as api_client:
+                    response = MessagingApi(api_client).get_coupon_detail("COUPON123")
+
+                self.assertEqual(response.coupon_id, "COUPON123")
+                self.assertEqual(response.end_timestamp, 1800000000)
+                self.assertEqual(response.acquire_end_timestamp, acquire_end_timestamp)
+                self.assertEqual(response.expiration_day, expiration_day)
+                self.assertEqual(len(httpserver.log), 1)
 
     def test_coupon_message(self):
         expected_coupon_id = "COUPON123"

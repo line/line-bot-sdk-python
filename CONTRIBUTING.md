@@ -57,9 +57,9 @@ You can use the [example projects](examples/) to test your changes locally befor
 Test by using tox.
 To run all tests and to run flake8 against all versions, use: `tox`
 
-To run all tests against version 3.10, use: `tox -e py3.10`
+To run all tests against version 3.11, use: `tox -e py3.11`
 
-To run a test against version 3.10 and against a specific file, use: `tox -e py3.10 -- tests/test_webhook.py`
+To run a specific test file on Python 3.11, use: `tox -e py3.11 -- tests/test_webhook.py`
 
 ### Documentation
 

@@ -64,7 +64,7 @@
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>build-helper-maven-plugin</artifactId>
-                <version>3.6.2</version>
+                <version>3.9.0</version>
                 <executions>
                     <execution>
                         <id>add_sources</id>
@@ -135,7 +135,7 @@
         <dependency>
             <groupId>io.pebbletemplates</groupId>
             <artifactId>pebble</artifactId>
-            <version>4.1.2</version>
+            <version>4.2.0</version>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -152,7 +152,7 @@
     </dependencies>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <openapi-generator-version>7.26.0</openapi-generator-version>
+        <openapi-generator-version>7.28.0</openapi-generator-version>
         <maven-plugin-version>1.0.0</maven-plugin-version>
     </properties>
 </project>

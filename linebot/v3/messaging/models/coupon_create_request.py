@@ -25,13 +25,15 @@ from linebot.v3.messaging.models.coupon_reward_request import CouponRewardReques
 
 class CouponCreateRequest(BaseModel):
     """
-    Request object for creating a coupon. Contains all configurable coupon properties.
+    Request object for creating a coupon. Contains all configurable coupon properties. Specify the coupon period using one of these patterns: - endTimestamp - acquireEndTimestamp with expirationDay - expirationDay only - no period fields 
     """
     acquisition_condition: AcquisitionConditionRequest = Field(..., alias="acquisitionCondition")
     barcode_image_url: Optional[StrictStr] = Field(None, alias="barcodeImageUrl", description="URL of the barcode image associated with the coupon. Used for in-store redemption.")
     coupon_code: Optional[StrictStr] = Field(None, alias="couponCode", description="Unique code to be presented by the user to redeem the coupon. Optional.")
     description: Optional[constr(strict=True, max_length=1000, min_length=0)] = Field(None, description="Detailed description of the coupon. Displayed to users.")
-    end_timestamp: StrictInt = Field(..., alias="endTimestamp", description="Coupon expiration time (epoch seconds). Coupon cannot be used after this time.")
+    end_timestamp: Optional[StrictInt] = Field(None, alias="endTimestamp", description="End time for coupon acquisition and usage (epoch seconds). Users can acquire and use the coupon until this time. Do not specify with acquireEndTimestamp or expirationDay. ")
+    acquire_end_timestamp: Optional[StrictInt] = Field(None, alias="acquireEndTimestamp", description="End time for coupon acquisition (epoch seconds). Acquisition has no end time when this field is omitted. Specify with expirationDay, and do not specify with endTimestamp. ")
+    expiration_day: Optional[conint(strict=True, le=365, ge=1)] = Field(None, alias="expirationDay", description="Number of days a ticket remains usable after acquisition. The ticket expires at the end of the day this many days after it is acquired. ")
     image_url: Optional[StrictStr] = Field(None, alias="imageUrl", description="URL of the main image representing the coupon. Displayed in the coupon list.")
     max_use_count_per_ticket: conint(strict=True, le=1) = Field(..., alias="maxUseCountPerTicket", description="Maximum number of times a single coupon ticket can be used. Use -1 to indicate no limit.")
     start_timestamp: StrictInt = Field(..., alias="startTimestamp", description="Coupon start time (epoch seconds). Coupon can be used from this time.")
@@ -41,7 +43,7 @@ class CouponCreateRequest(BaseModel):
     visibility: StrictStr = Field(..., description="Visibility of the coupon. Determines who can see or acquire the coupon.")
     timezone: StrictStr = Field(..., description="Timezone for interpreting start and end timestamps.")
 
-    __properties = ["acquisitionCondition", "barcodeImageUrl", "couponCode", "description", "endTimestamp", "imageUrl", "maxUseCountPerTicket", "startTimestamp", "title", "usageCondition", "reward", "visibility", "timezone"]
+    __properties = ["acquisitionCondition", "barcodeImageUrl", "couponCode", "description", "endTimestamp", "acquireEndTimestamp", "expirationDay", "imageUrl", "maxUseCountPerTicket", "startTimestamp", "title", "usageCondition", "reward", "visibility", "timezone"]
 
     @validator('visibility')
     def visibility_validate_enum(cls, value):
@@ -104,6 +106,8 @@ class CouponCreateRequest(BaseModel):
             "coupon_code": obj.get("couponCode"),
             "description": obj.get("description"),
             "end_timestamp": obj.get("endTimestamp"),
+            "acquire_end_timestamp": obj.get("acquireEndTimestamp"),
+            "expiration_day": obj.get("expirationDay"),
             "image_url": obj.get("imageUrl"),
             "max_use_count_per_ticket": obj.get("maxUseCountPerTicket"),
             "start_timestamp": obj.get("startTimestamp"),

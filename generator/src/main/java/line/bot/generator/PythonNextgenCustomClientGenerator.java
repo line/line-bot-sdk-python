@@ -149,7 +149,7 @@ public class PythonNextgenCustomClientGenerator extends PythonPydanticV1ClientCo
 
     @Override
     public String generatorLanguageVersion() {
-        return "3.10+";
+        return "3.11+";
     }
 
     // Keep existing class / file names by skipping the upstream "Api" suffix.

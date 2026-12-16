@@ -356,7 +356,6 @@ We will be maintaining only ``linebot.v3`` going forward.
 To utilize the latest features, we recommend you gradually transition to ``linebot.v3`` modules in your application, although you can still continue to use the 2.x ``linebot`` modules.
 
 While we won't update ``linebot`` modules anymore, users can still continue to use the version 2.x ``linebot`` modules.
-We also welcome pull requests for the version ``2.x`` and ``3.x`` modules.
 
 
 How to suppress deprecation warnings
@@ -385,7 +384,18 @@ If it's noisy, you can suppress this warning as follows.
 
 Contributing
 ------------
-Please check `CONTRIBUTING <CONTRIBUTING.md>`__ before making a contribution.
+
+As of December 2026, this project no longer accepts pull requests.
+
+We appreciate everyone who wants to help improve this project.
+
+Please report bugs and share ideas for improvements by `opening an issue`_.
+You do not need to provide code. Tell us about the problem you are experiencing or the behavior you
+would like, and we can consider implementing the changes ourselves.
+
+.. _opening an issue: https://github.com/line/line-bot-sdk-python/issues
+
+See `CONTRIBUTING <CONTRIBUTING.md>`__ for more information.
 
 .. |PyPI version| image:: https://badge.fury.io/py/line-bot-sdk.svg
    :target: https://badge.fury.io/py/line-bot-sdk

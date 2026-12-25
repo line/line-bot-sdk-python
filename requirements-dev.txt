@@ -1,6 +1,6 @@
 -r requirements.txt
 -r requirements-test.txt
-tox==4.69.1
+tox==4.70.0
 wheel==0.48.0
 # Sphinx 9.1 requires Python 3.12 or newer; Sphinx 9.2 requires Python 3.13 or newer.
 Sphinx==9.0.4 ; python_version < "3.12"
